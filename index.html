@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNIOSUN All Courses Cutoff Checker 2026</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  min-height:100vh;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center
+}
+.container{
+  max-width:520px;
+  width:100%;
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(12px);
+  border-radius:20px;
+  padding:30px 25px;
+  border:1px solid rgba(255,255,255,0.2);
+  box-shadow:0 8px 32px rgba(0,0,0,0.3)
+}
+h1{
+  color:#fff;
+  text-align:center;
+  margin-bottom:20px;
+  font-size:21px;
+  font-weight:700
+}
+label{color:#fff;font-weight:600;font-size:14px;display:block;margin-top:15px}
+input,select{
+  width:100%;padding:14px;margin-top:6px;border:none;border-radius:12px;
+  background:rgba(255,255,255,0.9);font-size:15px;outline:none
+}
+.btn{
+  width:100%;padding:15px;margin-top:20px;border:none;border-radius:12px;
+  background:linear-gradient(90deg,#667eea,#764ba2);color:#fff;
+  font-size:16px;font-weight:700;cursor:pointer;transition:0.3s
+}
+.btn:hover{transform:translateY(-2px)}
+.whatsapp{background:linear-gradient(90deg,#25D366,#128C7E)}
+.result{
+  margin-top:25px;padding:20px;background:rgba(255,255,255,0.95);
+  border-radius:15px;color:#333;font-weight:600;display:none
+}
+.score-big{font-size:32px;color:#667eea;font-weight:800;text-align:center;margin:10px 0}
+.ad{margin:15px 0;padding:12px;background:rgba(255,255,255,0.2);border-radius:12px;text-align:center;color:#fff;font-size:12px;border:1px dashed rgba(255,255,255,0.3)}
+.course-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.safe{color:green;font-weight:700}
+.risky{color:orange;font-weight:700}
+.danger{color:red;font-weight:700}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎓 UNIOSUN Score + All Courses 2026</h1>
+
+<div class="ad">AdSense Top Banner</div>
+
+<label>UTME Score (0-400)</label>
+<input type="number" id="utme" max="400" min="0" placeholder="e.g. 265">
+
+<label>Select Your Course</label>
+<select id="course">
+<option value="">Choose Course</option>
+</select>
+
+<h3 style="color:#fff;margin-top:20px;font-size:16px">5 O'Level Subjects</h3>
+<div id="subjects"></div>
+
+<button class="btn" onclick="calculate()">Calculate My Score</button>
+<button class="btn whatsapp" id="shareBtn" style="display:none" onclick="shareWhatsApp()">Share on WhatsApp 📲</button>
+
+<div id="output" class="result"></div>
+<div class="ad">AdSense Bottom Banner</div>
+</div>
+
+<script>
+const grades = {A1:8,B2:7,B3:6,C4:5,C5:4,C6:3,D7:2,E8:1,F9:0};
+const subjects = ['English','Mathematics','Subject 3','Subject 4','Subject 5'];
+let html = '';
+subjects.forEach((s,i)=>{
+  html += `<label>${s}</label>
+  <select id="g${i}"><option value="">Select Grade</option>`;
+  for(let g in grades){ html += `<option value="${grades[g]}">${g}</option>` }
+  html += `</select>`;
+});
+document.getElementById('subjects').innerHTML = html;
+
+// ALL UNIOSUN 2025/2026 General Merit Cut-off from your PDF
+const cutoffs = {
+  "Agricultural Extension and Innovation":59.1,"Agricultural Economics":60.3,"Agronomy":59.8,
+  "Animal Science":60,"Crop Science":59.5,"Fisheries and Aquaculture":59.2,"Forestry and Wildlife":59,
+  "Soil Science":59.3,"Accounting":70.7,"Business Administration":69.5,"Entrepreneurship":61.2,
+  "Insurance":60.8,"Public Administration":62.9,"Taxation":63.4,"Architecture":68.5,
+  "Building Technology":61,"Estate Management":60.5,"Quantity Surveying":65.2,"Urban & Regional Planning":61.8,
+  "Education Accounting":61,"Education Economics":61.5,"Education English":62,"Education Mathematics":63,
+  "Education Biology":62.5,"Education Chemistry":62.8,"Education Physics":63.2,"Education Geography":60.8,
+  "Education Guidance and Counseling":63.5,"Adult Education":59.5,"Early Childhood Education":59,
+  "Special Education":59.2,"Library and Information Science":60.5,"Anatomy":74.2,"Physiology":73.8,
+  "Dentistry":82.1,"M.B.S Medicine":85.3,"Nursing Science":77.5,"Radiography":72.4,
+  "Biochemistry":67.5,"Botany":60.2,"Chemistry":65.8,"Computer Science":68.1,"Industrial Chemistry":64.5,
+  "Mathematics":62.3,"Microbiology":69.8,"Physics":63.5,"Plant Biology":60,"Statistics":61.5,"Zoology":62,
+  "Software Engineering":65.9,"Information Technology":64.2,"Cyber Security":66.5,"LLB Law":79.4,
+  "English Language":65.5,"Linguistics":60.2,"Literary Studies":60.8,"History and International Studies":61.5,
+  "Philosophy":59.8,"Religious Studies":59.5,"Music":59,"Theatre Arts":60.2,"Fine Arts":59.5,
+  "Economics":68,"Geography":62.5,"Political Science":67.8,"Psychology":64.8,"Sociology":65.2,
+  "Mass Communication":72,"Criminology and Security Studies":64.5,"Environmental Management":60.8
+};
+
+let courseSelect = document.getElementById('course');
+Object.keys(cutoffs).sort().forEach(c=>{
+  courseSelect.innerHTML += `<option value="${cutoffs[c]}">${c} - ${cutoffs[c]}</option>`;
+});
+
+let finalScore = 0;
+
+function calculate(){
+  let utme = parseFloat(document.getElementById('utme').value);
+  let courseCutoff = parseFloat(document.getElementById('course').value);
+  let courseName = document.getElementById('course').options[document.getElementById('course').selectedIndex].text.split(' - ')[0];
+
+  if(!utme || utme<0 || utme>400){alert('Enter valid UTME score 0-400');return;}
+  if(!courseCutoff){alert('Select your course');return;}
+
+  let total = 0;
+  for(let i=0;i<5;i++){
+    let g = document.getElementById('g'+i).value;
+    if(g===''){alert('Select all 5 grades');return;}
+    total += parseInt(g);
+  }
+
+  let utmePercent = (utme * 60) / 400;
+  let olevelPercent = total;
+  finalScore = utmePercent + olevelPercent;
+
+  let status = '';
+  let diff = finalScore - courseCutoff;
+  if(diff >= 5) status = `<span class="safe">Very Safe 🔥 +${diff.toFixed(1)}</span>`;
+  else if(diff >= 0) status = `<span class="safe">Safe ✅ +${diff.toFixed(1)}</span>`;
+  else if(diff >= -3) status = `<span class="risky">Risky ⚠️ ${diff.toFixed(1)}</span>`;
+  else status = `<span class="danger">Very Risky ❌ ${diff.toFixed(1)}</span>`;
+
+  document.getElementById('output').style.display='block';
+  document.getElementById('shareBtn').style.display='block';
+  document.getElementById('output').innerHTML =
+  `UTME 60%: ${utmePercent.toFixed(2)}<br>
+   O'Level 40%: ${olevelPercent}<br>
+   <div class="score-big">${finalScore.toFixed(2)}/100</div>
+   <div style="margin-top:15px">
+     <div class="course-row"><b>Course:</b> ${courseName}</div>
+     <div class="course-row"><b>Cut-off:</b> ${courseCutoff}</div>
+     <div class="course-row"><b>Status:</b> ${status}</div>
+   </div>
+   <small style="color:#666">Based on UNIOSUN 2025/2026 General Merit</small>`;
+}
+
+function shareWhatsApp(){
+  let courseName = document.getElementById('course').options[document.getElementById('course').selectedIndex].text.split(' - ')[0];
+  let msg = `My UNIOSUN Score for ${courseName}: ${finalScore.toFixed(2)}/100 🎓 Check cutoff for your course here:`;
+  let url = window.location.href;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg + ' + url)}`, '_blank');
+}
+</script>
+</body>
+</html>
